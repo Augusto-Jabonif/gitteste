@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ATIVIDADE - REDE SOCIAL</title>
+
+  <link rel="stylesheet" href="./styles.css" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.6.0/jquery.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/socket.io/4.8.1/socket.io.js"></script>
+</head>
+
+<body>
+  <div class="header_container">
+    <img src="./images/rede.png" />
+    <h1>ATIVIDADE - REDE SOCIAL</h1>
+  </div>
+
+  <div class="button_post_container">
+    <button id="btn_post">POST</button>
+  </div>
+
+  <div class="posts_container"></div>
+
+  <!-- Modal de postagem -->
+  <div id="myModal" class="modal">
+    <div class="modal-content">
+      <span class="close">&times;</span>
+      <div class="form_post_container">
+        <h4>FAÇA UM POST</h4>
+        <form id="frm_post">
+          <input type="text" id="txt_usuario" placeholder="SEU NOME" required />
+          <br />
+          <input type="text" id="txt_titulo" placeholder="TÍTULO DO POST" required />
+          <br />
+          <input type="text" id="txt_post" placeholder="TEXTO DO POST" required />
+          <br />
+          <button id="btn_postar">POSTAR</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const socket = io();
+
+    // Abrir/fechar modal
+    const btn = document.getElementById("btn_post");
+    const modal = document.getElementById("myModal");
+    const span = document.getElementsByClassName("close")[0];
+
+    btn.addEventListener("click", function (event) {
+      event.preventDefault();
+      modal.style.display = "block";
+    });
+
+    span.addEventListener("click", function (event) {
+      modal.style.display = "none";
+    });
+
+    // Enviar mensagem
+    document.getElementById("btn_postar").addEventListener("click", function (event) {
+      event.preventDefault();
+
+      const usuario = document.getElementById("txt_usuario").value.trim();
+      const titulo = document.getElementById("txt_titulo").value.trim();
+      const mensagem = document.getElementById("txt_post").value.trim();
+      const dataHora = new Date().toLocaleString();
+      const timestamp = new Date();
+
+      if (!usuario || !titulo || !mensagem) {
+        alert("Preencha todos os campos!");
+        return;
+      }
+
+      const data = { usuario, titulo, mensagem, dataHora, timestamp };
+      socket.emit("sendMessage", data);
+      modal.style.display = "none";
+      document.getElementById("frm_post").reset();
+    });
+
+    // Receber mensagens novas
+    socket.on("receivedMessage", function (data) {
+      const post = `
+        <div class="post">
+          <h3>${data.titulo}</h3>
+          <p>${data.mensagem}</p>
+          <small><strong>${data.usuario}</strong> - ${data.dataHora}</small>
+        </div>
+      `;
+      document.querySelector(".posts_container").innerHTML += post;
+    });
+
+    // Carregar mensagens anteriores
+    socket.on("previousMessage", function (messages) {
+      messages.forEach(function (data) {
+        const post = `
+          <div class="post">
+            <h3>${data.titulo}</h3>
+            <p>${data.mensagem}</p>
+            <small><strong>${data.usuario}</strong> - ${data.dataHora}</small>
+          </div>
+        `;
+        document.querySelector(".posts_container").innerHTML += post;
+      });
+    });
+  </script>
+</body>
+</html>
