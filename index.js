@@ -22,7 +22,7 @@ function connectDB() {
 
 connectDB();
 
-// 🧩 Define o modelo da mensagem
+// 🧩 Define o modelo da para o Luizão mensagem
 const Message = mongoose.model("Message", {
   usuario: String,
   titulo: String,
